@@ -111,27 +111,29 @@
 
       <!-- Center Glowing Orb & AI Response Box -->
       <div class="glass-card rounded-3xl p-6 flex-1 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[340px]">
-        <div class="relative w-44 h-44 flex items-center justify-center mb-4">
-          <div class="absolute inset-0 rounded-full orb-ring"></div>
-          <div class="w-36 h-36 rounded-full aether-orb flex flex-col items-center justify-center p-3 z-10">
-      <h2 class="text-lg font-bold">Hello, <span id="displayUserName" class="text-pink-300">Dolly</span>!</h2>
+        <div class="flex items-center justify-between w-full mb-3 px-1">
+  <span class="text-sm font-semibold text-purple-300">✨ Hello, <span id="displayUserName" class="text-pink-400">Anjali</span>!</span>
+  <span class="text-xs text-purple-400">Ready to focus?</span>
+</div>
 
-            <p class="text-[11px] text-cyan-100 mt-0.5">Ready to focus?</p>
-          </div>
-        </div>
-
-      <div id="aiResponseBox" class="glass-card p-5 rounded-2xl text-sm text-purple-100 mb-4 w-full min-h-[260px] max-h-[500px] overflow-y-auto text-left leading-relaxed">
+<div id="aiResponseBox" class="glass-card p-5 rounded-2xl text-sm text-purple-100 mb-4 w-full h-[380px] overflow-y-auto text-left leading-relaxed">
+  I'm <b>AETHER</b>. Ask me any study question or solve a math problem!
+</div>
+      <div class="w-full flex items-center gap-2">
+  <button id="micBtn" onclick="startVoiceInput()" class="p-3 rounded-full bg-purple-600/40 border border-purple-400/50 text-purple-200 hover:bg-purple-600" title="Bolkar Poochein">
+    🎤
+  </button>
+  <div class="relative flex-1 flex items-center">
+    <input type="text" id="aiInput" onkeypress="if(event.key==='Enter') askAether()" placeholder="Ask or speak to AETHER..." class="w-full bg-[#0d0926] border border-purple-500/40 rounded-full py-3 pl-4 pr-12 text-sm text-white focus:outline-none focus:border-purple-400">
+    <button onclick="askAether()" class="absolute right-1.5 w-9 h-9 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center text-white">
+      ➤
+    </button>
+  </div>
+  <button id="voiceToggleBtn" onclick="toggleVoiceReply()" class="p-3 rounded-full bg-cyan-600/30 border border-cyan-400/50 text-cyan-200" title="Voice Reply On/Off">
+    🔊
+  </button>
+      </div>
         
-          I'm <b>AETHER</b>. Ask me any study question or solve a math problem!
-        </div>
-
-        <div class="w-full relative flex items-center">
-        <input type="text" id="aiInput" onkeypress="if(event.key==='Enter') askAether()" placeholder="Ask AETHER anything..." style="width: 100%; background: #0d0926; color: #ffffff; border: 1px solid #a855f7; border-radius: 50px; padding: 12px 50px 12px 20px; outline: none;">
-
-          <button onclick="askAether()" class="absolute right-1.5 w-9 h-9 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 flex items-center justify-center hover:scale-105 transition shadow-lg">
-            <i data-lucide="send" class="w-4 h-4 text-white"></i>
-          </button>
-        </div>
       </div>
             <!-- Notes, Flashcards & Quiz View (Hidden by default) -->
       <div id="tab-notes" class="glass-card rounded-3xl p-5 hidden space-y-4">
@@ -280,6 +282,8 @@
         } else {
           const reply = data.candidates[0].content.parts[0].text;
           responseBox.innerHTML = reply.replace(/\n/g, "<br>");
+          speakText(reply);
+                  
         }
       } catch (e) {
         responseBox.innerHTML = "Network Error: " + e.message;
@@ -506,7 +510,48 @@
       document.getElementById('displayUserName').innerText = finalName;
       document.getElementById('welcomeModal').style.display = 'none';
     }
+let voiceReplyEnabled = true;
 
+function toggleVoiceReply() {
+  voiceReplyEnabled = !voiceReplyEnabled;
+  const btn = document.getElementById('voiceToggleBtn');
+  btn.innerText = voiceReplyEnabled ? "🔊" : "🔇";
+  if (!voiceReplyEnabled) window.speechSynthesis.cancel();
+}
+
+function speakText(text) {
+  if (!voiceReplyEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const cleanText = text.replace(/<[^>]*>?/gm, '').replace(/[*#]/g, '');
+  const speech = new SpeechSynthesisUtterance(cleanText);
+  speech.lang = 'en-IN'; // Hindi + English dono clearly bolega
+  speech.rate = 1.05;
+  window.speechSynthesis.speak(speech);
+}
+
+function startVoiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Aapke browser mein voice input support nahi hai. Chrome use karein.");
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN';
+  const micBtn = document.getElementById('micBtn');
+  micBtn.innerText = "🔴";
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById('aiInput').value = transcript;
+    micBtn.innerText = "🎤";
+    askAether();
+  };
+
+  recognition.onerror = () => { micBtn.innerText = "🎤"; };
+  recognition.onend = () => { micBtn.innerText = "🎤"; };
+  recognition.start();
+}
+    
   </script>
 </body>
 </html>
