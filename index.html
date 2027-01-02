@@ -242,12 +242,11 @@
   <script>
     lucide.createIcons();
 
-    const GEMINI_API_KEY = "AQ.Ab8RN6KbrVG260EjTpvJnKANHbhj"+"p5iFq6ThRFrwGNh5H9lsxg";
-
-    function getApiUrl() {
-      const domain = ["generativelanguage", "googleapis", "com"].join(".");
-      return "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY;
-    }
+ function getApiUrl() {
+  return "https://" + "bold-salad-d722.amishabharti848a" + ".workers.dev";
+ }
+    
+    
 
     function updateClock() {
       const now = new Date();
@@ -261,11 +260,7 @@
       const responseBox = document.getElementById('aiResponseBox');
       const question = input.value.trim();
       if (!question) return;
-
-      if (GEMINI_API_KEY === "PASTE_YOUR_API_KEY_HERE") {
-        responseBox.innerHTML = "Please paste your <b>Gemini API Key</b> in the code first!";
-        return;
-      }
+    
 
       responseBox.innerHTML = "AETHER is thinking...";
       input.value = "";
